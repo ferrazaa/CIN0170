@@ -1,0 +1,37 @@
+{
+  "name": "ControleElevador",
+  "description": "",
+  "machines": [
+    {
+      "name": "ControleElevador",
+      "description": "",
+      "location": "ControleElevador.mch",
+      "lastUsedPreferenceName": "default",
+      "validationTasks": [
+        {
+          "taskType": "MODEL_CHECKING",
+          "searchStrategy": "MIXED_BF_DF",
+          "options": [
+            "FIND_DEADLOCKS",
+            "FIND_INVARIANT_VIOLATIONS"
+          ],
+          "selected": true
+        }
+      ],
+      "ltlPatterns": [],
+      "simulations": [],
+      "visBVisualisations": []
+    }
+  ],
+  "requirements": [],
+  "preferences": [],
+  "metadata": {
+    "fileType": "Project",
+    "formatVersion": 57,
+    "savedAt": "2026-11-10T02:46:27.527318700Z",
+    "creator": "User",
+    "proB2KernelVersion": "4.16.1",
+    "proBCliVersion": null,
+    "modelName": null
+  }
+}

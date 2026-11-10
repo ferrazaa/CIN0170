@@ -10,7 +10,8 @@ SETS
 
 VARIABLES
     andar, porta, direcao,
-    pedidosInternos, chamadasSubida, chamadasDescida
+    pedidosInternos, chamadasSubida, chamadasDescida,
+    peso, excessoPeso
 
 INVARIANT
     andar : 1..5 &
@@ -19,7 +20,10 @@ INVARIANT
     pedidosInternos <: 1..5 &
     chamadasSubida <: 1..4 &
     chamadasDescida <: 2..5 &
-    (porta = aberta => direcao = parado)
+    (porta = aberta => direcao = parado) &
+    peso : NATURAL &
+    excessoPeso : BOOL &
+    excessoPeso = bool(peso > 450)
 
 INITIALISATION
     andar := 1 ||
@@ -27,14 +31,22 @@ INITIALISATION
     direcao := parado ||
     pedidosInternos := {} ||
     chamadasSubida := {} ||
-    chamadasDescida := {}
+    chamadasDescida := {} ||
+    peso := 0 ||
+    excessoPeso := FALSE
 
 OPERATIONS
 
     controlador =
     BEGIN
+        
+        /* IMPEDE FUNCIONAMENTO CASO HAJA EXCESSO DE PESO */
+        IF excessoPeso = TRUE
+        THEN
+            skip
+        
         /* FECHA A PORTA ABERTA */
-        IF porta = aberta &
+        ELSIF porta = aberta &
            (pedidosInternos /= {} or
             chamadasSubida /= {} or
             chamadasDescida /= {})
@@ -52,7 +64,6 @@ OPERATIONS
             chamadasSubida := chamadasSubida - {andar} ||
             chamadasDescida := chamadasDescida - {andar}
             
-        
         /* CHEGA NOVA SOLICITACAO ENQUANTO PARADO */
         ELSIF direcao = parado
         THEN
@@ -120,6 +131,22 @@ OPERATIONS
         pavimento : 2..5
     THEN
         chamadasDescida := chamadasDescida \/ {pavimento}
+    END;
+    
+    
+    /* CONTROLE DE PESO */
+    atualizarPeso(novoPeso) =
+    PRE
+        novoPeso : NATURAL &
+        porta = aberta
+    THEN
+        peso := novoPeso ||
+        IF novoPeso > 450
+        THEN
+            excessoPeso := TRUE
+        ELSE
+            excessoPeso := FALSE
+        END
     END
 
 END
