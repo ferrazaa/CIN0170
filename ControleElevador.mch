@@ -11,7 +11,9 @@ SETS
 VARIABLES
     andar, porta, direcao,
     pedidosInternos, chamadasSubida, chamadasDescida,
-    peso, excessoPeso
+    peso, excessoPeso,
+    chaveInserida, emManutencao,
+    tempoPortaAberta, avisoPortaAberta
 
 INVARIANT
     andar : 1..5 &
@@ -23,7 +25,20 @@ INVARIANT
     (porta = aberta => direcao = parado) &
     peso : NATURAL &
     excessoPeso : BOOL &
-    excessoPeso = bool(peso > 450)
+    excessoPeso = bool(peso > 450) &
+    chaveInserida : BOOL &
+    emManutencao : BOOL &
+    (emManutencao = TRUE => 
+        direcao = parado &
+        (pedidosInternos \/ 
+        chamadasSubida \/ 
+        chamadasDescida = {})) &
+    tempoPortaAberta : NATURAL &
+    avisoPortaAberta : BOOL &
+    avisoPortaAberta = bool(
+        porta = aberta & 
+        tempoPortaAberta > 120) &
+    (porta = fechada => tempoPortaAberta = 0)
 
 INITIALISATION
     andar := 1 ||
@@ -33,25 +48,42 @@ INITIALISATION
     chamadasSubida := {} ||
     chamadasDescida := {} ||
     peso := 0 ||
-    excessoPeso := FALSE
+    excessoPeso := FALSE ||
+    chaveInserida := FALSE ||
+    emManutencao := FALSE ||
+    tempoPortaAberta := 0 ||
+    avisoPortaAberta := FALSE
 
 OPERATIONS
 
     controlador =
     BEGIN
-        
-        /* IMPEDE FUNCIONAMENTO CASO HAJA EXCESSO DE PESO */
-        IF excessoPeso = TRUE
+           
+        /* GERENCIA ESTADO DE MANUTENCAO */
+        IF direcao = parado & chaveInserida = TRUE
+        THEN
+            pedidosInternos := {} ||
+            chamadasSubida := {} ||
+            chamadasDescida := {} ||
+            emManutencao := TRUE ||
+            porta := aberta
+   
+        ELSIF emManutencao = TRUE 
         THEN
             skip
-        
+            
+        /* IMPEDE FUNCIONAMENTO CASO HAJA EXCESSO DE PESO */
+        ELSIF excessoPeso = TRUE
+        THEN
+            skip
+            
         /* FECHA A PORTA ABERTA */
         ELSIF porta = aberta &
-           (pedidosInternos /= {} or
-            chamadasSubida /= {} or
-            chamadasDescida /= {})
+           (pedidosInternos \/ chamadasSubida \/ chamadasDescida) /= {}
         THEN
-            porta := fechada
+            porta := fechada ||
+            tempoPortaAberta := 0 ||
+            avisoPortaAberta := FALSE
             
         /* PARA E ABRE A PORTA */        
         ELSIF andar : pedidosInternos or
@@ -93,7 +125,19 @@ OPERATIONS
               chamadasDescida /\ (1..(andar - 1)) /= {}) & andar > 1
         THEN
             andar := andar - 1
-            
+        
+        /* PARA NO PROXIMO ANDAR APOS CANCELAMENTO TOTAL */
+        ELSIF direcao = subindo & andar < 5 & 
+            pedidosInternos \/ chamadasSubida \/ chamadasDescida = {}
+        THEN
+            andar := andar + 1 ||
+            direcao := parado
+        ELSIF direcao = descendo & andar > 1 &
+            pedidosInternos \/ chamadasSubida \/ chamadasDescida = {}
+        THEN
+            andar := andar - 1 ||
+            direcao := parado
+        
         /* PARA SE NAO TIVER MAIS NENHUM PEDIDO */
         ELSE
             direcao := parado
@@ -104,7 +148,8 @@ OPERATIONS
     /* SOLICITACAO NO PAINEL INTERNO */
     solicitarInterno(destino) =
     PRE
-        destino : 1..5
+        destino : 1..5 &
+        emManutencao = FALSE
     THEN
         pedidosInternos := pedidosInternos \/ {destino}
     END;
@@ -112,7 +157,8 @@ OPERATIONS
     cancelarInterno(destino) =
     PRE
         destino : pedidosInternos &
-        card(pedidosInternos) > 1
+        card(pedidosInternos) > 1 &
+        emManutencao = FALSE
     THEN
         pedidosInternos := pedidosInternos - {destino}
     END;
@@ -120,31 +166,51 @@ OPERATIONS
     abrirPorta =
     PRE
         porta = fechada &
-        direcao = parado
+        direcao = parado &
+        emManutencao = FALSE
     THEN
         porta := aberta
     END;
     
     fecharPorta =
     PRE
-        porta = aberta
+        porta = aberta &
+        emManutencao = FALSE
     THEN
-        porta := fechada
+        porta := fechada ||
+        tempoPortaAberta := 0 ||
+        avisoPortaAberta := FALSE
     END;
 
     /* SOLICITACOES EM ALGUM PAINEL EXTERNO */
     solicitarSubida(pavimento) =
     PRE
-        pavimento : 1..4
+        pavimento : 1..4 &
+        emManutencao = FALSE
     THEN
         chamadasSubida := chamadasSubida \/ {pavimento}
+    END;
+    cancelarSubida(pavimento) =
+    PRE
+        pavimento : chamadasSubida &
+        emManutencao = FALSE
+    THEN
+        chamadasSubida := chamadasSubida - {pavimento}
     END;
 
     solicitarDescida(pavimento) =
     PRE
-        pavimento : 2..5
+        pavimento : 2..5 &
+        emManutencao = FALSE
     THEN
         chamadasDescida := chamadasDescida \/ {pavimento}
+    END;
+    cancelarDescida(pavimento) =
+    PRE
+        pavimento : chamadasDescida &
+        emManutencao = FALSE
+    THEN
+        chamadasDescida := chamadasDescida - {pavimento}
     END;
     
     
@@ -161,6 +227,32 @@ OPERATIONS
         ELSE
             excessoPeso := FALSE
         END
+    END;
+    
+    /* CHAVE DE MANUTENCAO */
+    inserirChave =
+    PRE
+        chaveInserida = FALSE
+    THEN
+        chaveInserida := TRUE
+    END;
+    removerChave =
+    PRE
+        chaveInserida = TRUE
+    THEN
+        chaveInserida := FALSE ||
+        emManutencao := FALSE
+    END;
+    
+    /* VERIFICADOR DE PORTA ABERTA */
+    passarTempo(segundos) =
+    PRE
+        segundos : NATURAL &
+        porta = aberta
+    THEN
+        tempoPortaAberta := tempoPortaAberta + segundos ||
+        avisoPortaAberta := bool(
+            tempoPortaAberta + segundos > 120)
     END
 
 END
