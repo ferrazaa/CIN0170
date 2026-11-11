@@ -6,7 +6,8 @@ MACHINE ControleElevador
 
 SETS
     PORTAS = {aberta, fechada};
-    DIRECOES = {subindo, descendo, parado}
+    DIRECOES = {subindo, descendo, parado};
+    SINAIS = {nenhum, piscarDuasVezes}
 
 VARIABLES
     andar, porta, direcao,
@@ -32,7 +33,8 @@ INVARIANT
         direcao = parado &
         (pedidosInternos \/ 
         chamadasSubida \/ 
-        chamadasDescida = {})) &
+        chamadasDescida = {}) &
+        porta = aberta) &
     tempoPortaAberta : NATURAL &
     avisoPortaAberta : BOOL &
     avisoPortaAberta = bool(
@@ -60,7 +62,9 @@ OPERATIONS
     BEGIN
            
         /* GERENCIA ESTADO DE MANUTENCAO */
-        IF direcao = parado & chaveInserida = TRUE
+        IF direcao = parado &
+           chaveInserida = TRUE &
+           emManutencao = FALSE
         THEN
             pedidosInternos := {} ||
             chamadasSubida := {} ||
@@ -145,72 +149,99 @@ OPERATIONS
     END;
             
 
-    /* SOLICITACAO NO PAINEL INTERNO */
-    solicitarInterno(destino) =
+    /* SOLICITACOES NO PAINEL INTERNO */
+    /* ANDARES */
+    sinal <-- solicitarInterno(destino) =
     PRE
-        destino : 1..5 &
-        emManutencao = FALSE
+        destino : 1..5
     THEN
-        pedidosInternos := pedidosInternos \/ {destino}
+        IF emManutencao = TRUE
+        THEN
+            sinal := piscarDuasVezes
+        ELSE
+            pedidosInternos := pedidosInternos \/ {destino} ||
+            sinal := nenhum
+        END 
     END;
     
-    cancelarInterno(destino) =
+    sinal <-- cancelarInterno(destino) =
     PRE
-        destino : pedidosInternos &
-        card(pedidosInternos) > 1 &
-        emManutencao = FALSE
+        destino : pedidosInternos
     THEN
-        pedidosInternos := pedidosInternos - {destino}
+        IF card(pedidosInternos) > 1
+        THEN
+            pedidosInternos := pedidosInternos - {destino} ||
+            sinal := nenhum
+        ELSE
+            sinal := piscarDuasVezes
+        END
     END;
     
+    /* PORTA */
     abrirPorta =
     PRE
         porta = fechada &
-        direcao = parado &
-        emManutencao = FALSE
+        direcao = parado
     THEN
         porta := aberta
     END;
     
-    fecharPorta =
+    sinal <-- fecharPorta =
     PRE
-        porta = aberta &
-        emManutencao = FALSE
+        porta = aberta
     THEN
-        porta := fechada ||
-        tempoPortaAberta := 0 ||
-        avisoPortaAberta := FALSE
+        IF emManutencao = TRUE
+        THEN
+            sinal := piscarDuasVezes
+        ELSE
+            porta := fechada ||
+            tempoPortaAberta := 0 ||
+            avisoPortaAberta := FALSE ||
+            sinal := nenhum
+        END
     END;
 
     /* SOLICITACOES EM ALGUM PAINEL EXTERNO */
-    solicitarSubida(pavimento) =
+    /* SUBIR */
+    sinal <-- solicitarSubida(pavimento) =
     PRE
-        pavimento : 1..4 &
-        emManutencao = FALSE
+        pavimento : 1..4
     THEN
-        chamadasSubida := chamadasSubida \/ {pavimento}
+        IF emManutencao = TRUE
+        THEN
+            sinal := piscarDuasVezes
+        ELSE
+            chamadasSubida := chamadasSubida \/ {pavimento} ||
+            sinal := nenhum
+        END
     END;
-    cancelarSubida(pavimento) =
+    sinal <-- cancelarSubida(pavimento) =
     PRE
-        pavimento : chamadasSubida &
-        emManutencao = FALSE
+        pavimento : chamadasSubida
     THEN
-        chamadasSubida := chamadasSubida - {pavimento}
+            chamadasSubida := chamadasSubida - {pavimento} ||
+            sinal := nenhum
     END;
 
-    solicitarDescida(pavimento) =
+    /* DESCER */
+    sinal <-- solicitarDescida(pavimento) =
     PRE
-        pavimento : 2..5 &
-        emManutencao = FALSE
+        pavimento : 2..5
     THEN
-        chamadasDescida := chamadasDescida \/ {pavimento}
+        IF emManutencao = TRUE
+        THEN
+            sinal := piscarDuasVezes
+        ELSE
+            chamadasDescida := chamadasDescida \/ {pavimento} ||
+            sinal := nenhum
+        END
     END;
-    cancelarDescida(pavimento) =
+    sinal <-- cancelarDescida(pavimento) =
     PRE
-        pavimento : chamadasDescida &
-        emManutencao = FALSE
+        pavimento : chamadasDescida
     THEN
-        chamadasDescida := chamadasDescida - {pavimento}
+            chamadasDescida := chamadasDescida - {pavimento} ||
+            sinal := nenhum
     END;
     
     
