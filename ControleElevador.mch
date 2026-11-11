@@ -116,7 +116,21 @@ OPERATIONS
     THEN
         pedidosInternos := pedidosInternos - {destino}
     END;
-
+    
+    abrirPorta =
+    PRE
+        porta = fechada &
+        direcao = parado
+    THEN
+        porta := aberta
+    END;
+    
+    fecharPorta =
+    PRE
+        porta = aberta
+    THEN
+        porta := fechada
+    END;
 
     /* SOLICITACOES EM ALGUM PAINEL EXTERNO */
     solicitarSubida(pavimento) =
