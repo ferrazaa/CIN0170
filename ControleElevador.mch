@@ -284,6 +284,12 @@ OPERATIONS
         tempoPortaAberta := tempoPortaAberta + segundos ||
         avisoPortaAberta := bool(
             tempoPortaAberta + segundos > 120)
+    END;
+    
+    /* CONSULTAS */
+    chamadas <-- consultarChamadasExternas =
+    BEGIN
+        chamadas := (chamadasSubida * {subindo}) \/
+                    (chamadasDescida * {descendo})
     END
-
 END
