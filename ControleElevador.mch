@@ -10,7 +10,7 @@ SETS
     SINAIS = {nenhum, piscarDuasVezes}
 
 VARIABLES
-    andar, porta, direcao,
+    andar, porta, direcao, ultimaDirecao,
     pedidosInternos, chamadasSubida, chamadasDescida,
     peso, excessoPeso,
     chaveInserida, emManutencao,
@@ -20,6 +20,7 @@ INVARIANT
     andar : 1..5 &
     porta : PORTAS &
     direcao : DIRECOES &
+    ultimaDirecao : DIRECOES &
     pedidosInternos <: 1..5 &
     chamadasSubida <: 1..4 &
     chamadasDescida <: 2..5 &
@@ -46,6 +47,7 @@ INITIALISATION
     andar := 1 ||
     porta := fechada ||
     direcao := parado ||
+    ultimaDirecao := parado ||
     pedidosInternos := {} ||
     chamadasSubida := {} ||
     chamadasDescida := {} ||
@@ -103,17 +105,33 @@ OPERATIONS
         /* CHEGA NOVA SOLICITACAO ENQUANTO PARADO */
         ELSIF direcao = parado
         THEN
-            IF pedidosInternos /\ ((andar + 1)..5) /= {} or
+            IF ultimaDirecao = subindo & (pedidosInternos /\ ((andar + 1)..5) /= {} or
                chamadasSubida /\ ((andar + 1)..5) /= {} or
-               chamadasDescida /\ ((andar + 1)..5) /= {}
+               chamadasDescida /\ ((andar + 1)..5) /= {})
             THEN
-                direcao := subindo
+                direcao := subindo ||
+                ultimaDirecao := subindo
                 
-            ELSIF pedidosInternos /\ (1..(andar - 1)) /= {} or
+            ELSIF ultimaDirecao = descendo & (pedidosInternos /\ (1..(andar - 1)) /= {} or
                   chamadasSubida /\ (1..(andar - 1)) /= {} or
-                  chamadasDescida /\ (1..(andar - 1)) /= {}
+                  chamadasDescida /\ (1..(andar - 1)) /= {})
             THEN
-                direcao := descendo
+                direcao := descendo ||
+                ultimaDirecao := descendo
+            ELSE
+                IF pedidosInternos /\ ((andar + 1)..5) /= {} or
+                   chamadasSubida /\ ((andar + 1)..5) /= {} or
+                   chamadasDescida /\ ((andar + 1)..5) /= {}
+                THEN
+                    direcao := subindo ||
+                    ultimaDirecao := subindo
+                ELSIF pedidosInternos /\ (1..(andar - 1)) /= {} or
+                      chamadasSubida /\ (1..(andar - 1)) /= {} or
+                      chamadasDescida /\ (1..(andar - 1)) /= {}
+                THEN
+                    direcao := descendo ||
+                    ultimaDirecao := descendo
+                END
             END
         
         /* CONTINUA SUBINDO */
@@ -135,16 +153,19 @@ OPERATIONS
             pedidosInternos \/ chamadasSubida \/ chamadasDescida = {}
         THEN
             andar := andar + 1 ||
-            direcao := parado
+            direcao := parado ||
+            ultimaDirecao := parado
         ELSIF direcao = descendo & andar > 1 &
             pedidosInternos \/ chamadasSubida \/ chamadasDescida = {}
         THEN
             andar := andar - 1 ||
-            direcao := parado
+            direcao := parado ||
+            ultimaDirecao := parado
         
         /* PARA SE NAO TIVER MAIS NENHUM PEDIDO */
         ELSE
-            direcao := parado
+            direcao := parado ||
+            ultimaDirecao := parado
         END
     END;
             
