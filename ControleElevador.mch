@@ -72,6 +72,7 @@ OPERATIONS
             chamadasSubida := {} ||
             chamadasDescida := {} ||
             emManutencao := TRUE ||
+            ultimaDirecao := parado ||
             porta := aberta
    
         ELSIF emManutencao = TRUE 
@@ -98,53 +99,88 @@ OPERATIONS
         THEN
             direcao := parado ||
             porta := aberta ||
+            tempoPortaAberta := 0 ||
+            avisoPortaAberta := FALSE ||
             pedidosInternos := pedidosInternos - {andar} ||
             chamadasSubida := chamadasSubida - {andar} ||
-            chamadasDescida := chamadasDescida - {andar}
+            chamadasDescida := chamadasDescida - {andar} ||
+            IF (pedidosInternos \/ chamadasSubida \/ chamadasDescida) - {andar} = {}
+            THEN
+                ultimaDirecao := parado
+            END
             
         /* CHEGA NOVA SOLICITACAO ENQUANTO PARADO */
-        ELSIF direcao = parado
+        ELSIF direcao = parado & porta = fechada
         THEN
-            IF ultimaDirecao = subindo & (pedidosInternos /\ ((andar + 1)..5) /= {} or
-               chamadasSubida /\ ((andar + 1)..5) /= {} or
-               chamadasDescida /\ ((andar + 1)..5) /= {})
+            IF ultimaDirecao = subindo &
+               # pedido .(
+                   pedido : (pedidosInternos \/ chamadasSubida \/ chamadasDescida) &
+                   pedido > andar
+               )
             THEN
                 direcao := subindo ||
                 ultimaDirecao := subindo
                 
-            ELSIF ultimaDirecao = descendo & (pedidosInternos /\ (1..(andar - 1)) /= {} or
-                  chamadasSubida /\ (1..(andar - 1)) /= {} or
-                  chamadasDescida /\ (1..(andar - 1)) /= {})
+            ELSIF ultimaDirecao = descendo &
+                  # pedido .(
+                      pedido : (pedidosInternos \/ chamadasSubida \/ chamadasDescida) &
+                      pedido < andar
+                  )
             THEN
                 direcao := descendo ||
                 ultimaDirecao := descendo
             ELSE
-                IF pedidosInternos /\ ((andar + 1)..5) /= {} or
-                   chamadasSubida /\ ((andar + 1)..5) /= {} or
-                   chamadasDescida /\ ((andar + 1)..5) /= {}
+                /* ESCOLHE O EXTREMO MAIS PROXIMO QUANDO PRECISA DEFINIR DIRECAO */
+                IF (pedidosInternos \/ chamadasSubida \/ chamadasDescida) /\
+                       ((andar + 1)..5) /= {} &
+                   (pedidosInternos \/ chamadasSubida \/ chamadasDescida) /\
+                       (1..(andar - 1)) /= {}
+                THEN
+                    IF andar - min((pedidosInternos \/ chamadasSubida \/ chamadasDescida) /\
+                                    (1..(andar - 1))) <=
+                       max((pedidosInternos \/ chamadasSubida \/ chamadasDescida) /\
+                                    ((andar + 1)..5)) - andar
+                    THEN
+                        direcao := descendo ||
+                        ultimaDirecao := descendo
+                    ELSE
+                        direcao := subindo ||
+                        ultimaDirecao := subindo
+                    END
+                ELSIF # pedido .(
+                           pedido : (pedidosInternos \/ chamadasSubida \/ chamadasDescida) &
+                           pedido > andar
+                       )
                 THEN
                     direcao := subindo ||
                     ultimaDirecao := subindo
-                ELSIF pedidosInternos /\ (1..(andar - 1)) /= {} or
-                      chamadasSubida /\ (1..(andar - 1)) /= {} or
-                      chamadasDescida /\ (1..(andar - 1)) /= {}
+                ELSIF # pedido .(
+                           pedido : (pedidosInternos \/ chamadasSubida \/ chamadasDescida) &
+                           pedido < andar
+                       )
                 THEN
                     direcao := descendo ||
                     ultimaDirecao := descendo
+                ELSE
+                    ultimaDirecao := parado
                 END
             END
         
         /* CONTINUA SUBINDO */
-        ELSIF direcao = subindo & (pedidosInternos /\ ((andar + 1)..5) /= {} or
-              chamadasSubida /\ ((andar + 1)..5) /= {} or
-              chamadasDescida /\ ((andar + 1)..5) /= {}) & andar < 5
+        ELSIF direcao = subindo & andar < 5 &
+              # pedido .(
+                  pedido : (pedidosInternos \/ chamadasSubida \/ chamadasDescida) &
+                  pedido > andar
+              )
         THEN
             andar := andar + 1
         
         /* CONTINUA DESCENDO */
-        ELSIF direcao = descendo & (pedidosInternos /\ (1..(andar - 1)) /= {} or
-              chamadasSubida /\ (1..(andar - 1)) /= {} or
-              chamadasDescida /\ (1..(andar - 1)) /= {}) & andar > 1
+        ELSIF direcao = descendo & andar > 1 &
+              # pedido .(
+                  pedido : (pedidosInternos \/ chamadasSubida \/ chamadasDescida) &
+                  pedido < andar
+              )
         THEN
             andar := andar - 1
         
@@ -168,13 +204,15 @@ OPERATIONS
             ultimaDirecao := parado
         END
     END;
-            
+
 
     /* SOLICITACOES NO PAINEL INTERNO */
     /* ANDARES */
     sinal <-- solicitarInterno(destino) =
     PRE
-        destino : 1..5
+        destino : 1..5 &
+        (destino = andar & emManutencao = FALSE =>
+         porta = fechada)
     THEN
         IF emManutencao = TRUE
         THEN
@@ -226,7 +264,9 @@ OPERATIONS
     /* SUBIR */
     sinal <-- solicitarSubida(pavimento) =
     PRE
-        pavimento : 1..4
+        pavimento : 1..4 &
+        (pavimento = andar & emManutencao = FALSE =>
+         porta = fechada)
     THEN
         IF emManutencao = TRUE
         THEN
@@ -247,7 +287,9 @@ OPERATIONS
     /* DESCER */
     sinal <-- solicitarDescida(pavimento) =
     PRE
-        pavimento : 2..5
+        pavimento : 2..5 &
+        (pavimento = andar & emManutencao = FALSE =>
+         porta = fechada)
     THEN
         IF emManutencao = TRUE
         THEN
