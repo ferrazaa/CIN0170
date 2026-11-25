@@ -1,13 +1,136 @@
-<svg xmlns="http://www.w3.org/2000/svg"
-     width="300" height="620" viewBox="0 0 300 620">
-
-  <rect x="78" y="20"
-        width="88" height="560"
-        fill="#000000"/>
-
-  <rect id="cabine"
-        x="80" y="470"
-        width="84" height="108"
-        fill="#b8b8b8"/>
-
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620">
+  <rect x="78" y="18" width="88" height="562" fill="#000000"/>
+  <g fill="#404040">
+    <rect x="78" y="130" width="88" height="2"/>
+    <rect x="78" y="242" width="88" height="2"/>
+    <rect x="78" y="354" width="88" height="2"/>
+    <rect x="78" y="466" width="88" height="2"/>
+  </g>
+  <rect id="cabine" x="80" y="468" width="84" height="110" fill="#b8b8b8"/>
+  <rect id="faixaPorta" x="121" y="468" width="2" height="110" fill="#404040"/>
+  <g fill="#b8b8b8" stroke="#404040" stroke-width="2">
+    <rect x="184" y="36" width="60" height="76"/>
+    <rect x="184" y="148" width="60" height="76"/>
+    <rect x="184" y="260" width="60" height="76"/>
+    <rect x="184" y="372" width="60" height="76"/>
+    <rect x="184" y="484" width="60" height="76"/>
+  </g>
+  <g fill="#000000">
+    <rect x="187" y="39" width="54" height="34"/>
+    <rect x="187" y="151" width="54" height="34"/>
+    <rect x="187" y="263" width="54" height="34"/>
+    <rect x="187" y="375" width="54" height="34"/>
+    <rect x="187" y="487" width="54" height="34"/>
+  </g>
+  <g fill="#404040">
+    <polygon id="botaoDescida5" points="191,86 237,86 214,100"/>
+    <polygon id="botaoSubida4" points="214,190 191,202 237,202"/>
+    <polygon id="botaoDescida4" points="191,207 237,207 214,219"/>
+    <polygon id="botaoSubida3" points="214,302 191,314 237,314"/>
+    <polygon id="botaoDescida3" points="191,319 237,319 214,331"/>
+    <polygon id="botaoSubida2" points="214,414 191,426 237,426"/>
+    <polygon id="botaoDescida2" points="191,431 237,431 214,443"/>
+    <polygon id="botaoSubida1" points="214,534 191,548 237,548"/>
+  </g>
+  <g id="avisosManutencaoExternos" visibility="hidden" font-family="Arial, sans-serif" font-size="19" font-weight="bold" text-anchor="middle" fill="#e53935">
+    <text x="223" y="63">M</text>
+    <text x="223" y="175">M</text>
+    <text x="223" y="287">M</text>
+    <text x="223" y="399">M</text>
+    <text x="223" y="511">M</text>
+  </g>
+  <g id="avisosPortaExternos" visibility="hidden" font-family="Arial, sans-serif" font-size="19" font-weight="bold" text-anchor="middle" fill="#e53935">
+    <text x="223" y="63">!</text>
+    <text x="223" y="175">!</text>
+    <text x="223" y="287">!</text>
+    <text x="223" y="399">!</text>
+    <text x="223" y="511">!</text>
+  </g>
+  <g id="visoresAndar1" visibility="visible" font-family="Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#e53935">
+    <text x="207" y="64">1</text>
+    <text x="207" y="176">1</text>
+    <text x="207" y="288">1</text>
+    <text x="207" y="400">1</text>
+    <text x="207" y="512">1</text>
+  </g>
+  <g id="visoresAndar2" visibility="hidden" font-family="Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#e53935">
+    <text x="207" y="64">2</text>
+    <text x="207" y="176">2</text>
+    <text x="207" y="288">2</text>
+    <text x="207" y="400">2</text>
+    <text x="207" y="512">2</text>
+  </g>
+  <g id="visoresAndar3" visibility="hidden" font-family="Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#e53935">
+    <text x="207" y="64">3</text>
+    <text x="207" y="176">3</text>
+    <text x="207" y="288">3</text>
+    <text x="207" y="400">3</text>
+    <text x="207" y="512">3</text>
+  </g>
+  <g id="visoresAndar4" visibility="hidden" font-family="Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#e53935">
+    <text x="207" y="64">4</text>
+    <text x="207" y="176">4</text>
+    <text x="207" y="288">4</text>
+    <text x="207" y="400">4</text>
+    <text x="207" y="512">4</text>
+  </g>
+  <g id="visoresAndar5" visibility="hidden" font-family="Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#e53935">
+    <text x="207" y="64">5</text>
+    <text x="207" y="176">5</text>
+    <text x="207" y="288">5</text>
+    <text x="207" y="400">5</text>
+    <text x="207" y="512">5</text>
+  </g>
+  <rect x="611" y="149" width="220" height="300" fill="#666666"/>
+  <rect x="615" y="153" width="212" height="110" fill="#000000"/>
+  <g font-family="Arial, sans-serif" font-size="48" font-weight="bold" text-anchor="middle" fill="#e53935">
+    <text id="andar1" x="721" y="225">1</text>
+    <text id="andar2" x="721" y="225" visibility="hidden">2</text>
+    <text id="andar3" x="721" y="225" visibility="hidden">3</text>
+    <text id="andar4" x="721" y="225" visibility="hidden">4</text>
+    <text id="andar5" x="721" y="225" visibility="hidden">5</text>
+  </g>
+  <text id="avisoPesoInterno" x="817" y="250" font-family="Arial, sans-serif" font-size="12" font-weight="bold" text-anchor="end" fill="#e53935" visibility="hidden">OVERLOAD</text>
+  <text id="avisoManutencaoInterno" x="626" y="250" font-family="Arial, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#e53935" visibility="hidden">MAINTENANCE</text>
+  <g id="indicadoresSubindo" visibility="hidden" fill="#e53935">
+    <polygon points="223,49 216,63 230,63"/>
+    <polygon points="223,161 216,175 230,175"/>
+    <polygon points="223,273 216,287 230,287"/>
+    <polygon points="223,385 216,399 230,399"/>
+    <polygon points="223,497 216,511 230,511"/>
+    <polygon points="765,192 752,217 778,217"/>
+  </g>
+  <g id="indicadoresDescendo" visibility="hidden" fill="#e53935">
+    <polygon points="216,50 230,50 223,64"/>
+    <polygon points="216,162 230,162 223,176"/>
+    <polygon points="216,274 230,274 223,288"/>
+    <polygon points="216,386 230,386 223,400"/>
+    <polygon points="216,498 230,498 223,512"/>
+    <polygon points="752,192 778,192 765,217"/>
+  </g>
+  <g fill="#b8b8b8" stroke="#000000" stroke-width="2">
+    <rect id="botaoInterno4" x="635" y="273" width="81" height="24"/>
+    <rect id="botaoInterno5" x="726" y="273" width="81" height="24"/>
+    <rect id="botaoInterno2" x="635" y="308" width="81" height="24"/>
+    <rect id="botaoInterno3" x="726" y="308" width="81" height="24"/>
+    <rect id="botaoInterno1" x="681" y="343" width="81" height="24"/>
+    <rect id="botaoAbrirPorta" x="635" y="378" width="81" height="24"/>
+    <rect id="botaoFecharPorta" x="726" y="378" width="81" height="24"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#000000">
+    <text id="textoInterno4" x="675.5" y="291">4</text>
+    <text id="textoInterno5" x="766.5" y="291">5</text>
+    <text id="textoInterno2" x="675.5" y="326">2</text>
+    <text id="textoInterno3" x="766.5" y="326">3</text>
+    <text id="textoInterno1" x="721.5" y="361">1</text>
+  </g>
+  <g fill="#000000">
+    <polygon points="660,390 672,383 672,397"/>
+    <polygon points="691,390 679,383 679,397"/>
+    <polygon points="766,390 754,383 754,397"/>
+    <polygon points="768,390 780,383 780,397"/>
+  </g>
+  <circle cx="801" cy="424" r="15" fill="#b8b8b8" stroke="#404040" stroke-width="2"/>
+  <line x1="801" y1="417" x2="801" y2="431" stroke="#404040" stroke-width="2" stroke-linecap="round" id="chaveSlot"/>
+  <line id="chaveVisual" x1="790" y1="424" x2="812" y2="424" stroke="#d6ad37" stroke-width="5" stroke-linecap="round" visibility="hidden"/>
 </svg>

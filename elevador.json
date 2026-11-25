@@ -4,7 +4,116 @@
     {
       "id": "cabine",
       "attr": "y",
-      "value": "(5-andar)*112+22"
+      "value": "(5-andar)*112+20"
+    },
+    {
+      "id": "faixaPorta",
+      "attr": "y",
+      "value": "(5-andar)*112+20"
+    },
+    {
+      "id": "faixaPorta",
+      "attr": "x",
+      "value": "IF porta = aberta THEN 84 ELSE 121 END"
+    },
+    {
+      "id": "faixaPorta",
+      "attr": "width",
+      "value": "IF porta = aberta THEN 76 ELSE 2 END"
+    },
+    {
+      "for": {
+        "from": 1,
+        "to": 4
+      },
+      "id": "botaoSubida%0",
+      "attr": "fill",
+      "value": "IF %0 : chamadasSubida THEN \"#e53935\" ELSE \"#404040\" END"
+    },
+    {
+      "for": {
+        "from": 2,
+        "to": 5
+      },
+      "id": "botaoDescida%0",
+      "attr": "fill",
+      "value": "IF %0 : chamadasDescida THEN \"#e53935\" ELSE \"#404040\" END"
+    },
+    {
+      "for": {
+        "from": 1,
+        "to": 5
+      },
+      "id": "andar%0",
+      "attr": "visibility",
+      "value": "IF andar = %0 THEN \"visible\" ELSE \"hidden\" END"
+    },
+    {
+      "for": {
+        "from": 1,
+        "to": 5
+      },
+      "id": "botaoInterno%0",
+      "attr": "stroke",
+      "value": "IF %0 : pedidosInternos THEN \"#e53935\" ELSE \"#000000\" END"
+    },
+    {
+      "for": {
+        "from": 1,
+        "to": 5
+      },
+      "id": "textoInterno%0",
+      "attr": "fill",
+      "value": "IF %0 : pedidosInternos THEN \"#e53935\" ELSE \"#000000\" END"
+    },
+    {
+      "id": "chaveVisual",
+      "attr": "visibility",
+      "value": "IF chaveInserida = TRUE THEN \"visible\" ELSE \"hidden\" END"
+    },
+    {
+      "for": {
+        "from": 1,
+        "to": 5
+      },
+      "id": "visoresAndar%0",
+      "attr": "visibility",
+      "value": "IF andar = %0 THEN \"visible\" ELSE \"hidden\" END"
+    },
+    {
+      "id": "indicadoresSubindo",
+      "attr": "visibility",
+      "value": "IF direcao = subindo & emManutencao = FALSE & avisoPortaAberta = FALSE THEN \"visible\" ELSE \"hidden\" END"
+    },
+    {
+      "id": "indicadoresDescendo",
+      "attr": "visibility",
+      "value": "IF direcao = descendo & emManutencao = FALSE & avisoPortaAberta = FALSE THEN \"visible\" ELSE \"hidden\" END"
+    },
+    {
+      "id": "chaveSlot",
+      "attr": "visibility",
+      "value": "IF chaveInserida = TRUE THEN \"hidden\" ELSE \"visible\" END"
+    },
+    {
+      "id": "avisosManutencaoExternos",
+      "attr": "visibility",
+      "value": "IF emManutencao = TRUE THEN \"visible\" ELSE \"hidden\" END"
+    },
+    {
+      "id": "avisosPortaExternos",
+      "attr": "visibility",
+      "value": "IF avisoPortaAberta = TRUE & emManutencao = FALSE THEN \"visible\" ELSE \"hidden\" END"
+    },
+    {
+      "id": "avisoManutencaoInterno",
+      "attr": "visibility",
+      "value": "IF emManutencao = TRUE THEN \"visible\" ELSE \"hidden\" END"
+    },
+    {
+      "id": "avisoPesoInterno",
+      "attr": "visibility",
+      "value": "IF excessoPeso = TRUE THEN \"visible\" ELSE \"hidden\" END"
     }
   ]
 }
