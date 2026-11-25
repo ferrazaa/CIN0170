@@ -1,0 +1,10 @@
+{
+  "svg": "elevador.svg",
+  "items": [
+    {
+      "id": "cabine",
+      "attr": "y",
+      "value": "(5-andar)*112+22"
+    }
+  ]
+}
