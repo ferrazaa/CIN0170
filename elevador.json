@@ -114,6 +114,71 @@
       "id": "avisoPesoInterno",
       "attr": "visibility",
       "value": "IF excessoPeso = TRUE THEN \"visible\" ELSE \"hidden\" END"
+    },
+    {
+      "id": "chaveInserirArea",
+      "attr": "visibility",
+      "value": "IF chaveInserida = FALSE THEN \"visible\" ELSE \"hidden\" END"
+    },
+    {
+      "id": "chaveRemoverArea",
+      "attr": "visibility",
+      "value": "IF chaveInserida = TRUE THEN \"visible\" ELSE \"hidden\" END"
+    }
+  ],
+  "events": [
+    {
+      "for": {
+        "from": 1,
+        "to": 5
+      },
+      "id": "botaoInterno%0",
+      "event": "solicitarInterno",
+      "predicates": [
+        "destino = %0"
+      ]
+    },
+    {
+      "for": {
+        "from": 1,
+        "to": 4
+      },
+      "id": "botaoSubida%0",
+      "event": "solicitarSubida",
+      "predicates": [
+        "pavimento = %0"
+      ]
+    },
+    {
+      "for": {
+        "from": 2,
+        "to": 5
+      },
+      "id": "botaoDescida%0",
+      "event": "solicitarDescida",
+      "predicates": [
+        "pavimento = %0"
+      ]
+    },
+    {
+      "id": "botaoAbrirPorta",
+      "event": "abrirPorta"
+    },
+    {
+      "id": "botaoFecharPorta",
+      "event": "fecharPorta"
+    },
+    {
+      "id": "chaveInserirArea",
+      "event": "inserirChave"
+    },
+    {
+      "id": "chaveRemoverArea",
+      "event": "removerChave"
+    },
+    {
+      "id": "botaoPlay",
+      "event": "controlador"
     }
   ]
 }
