@@ -135,7 +135,20 @@
       "id": "botaoInterno%0",
       "event": "solicitarInterno",
       "predicates": [
-        "destino = %0"
+        "destino = %0",
+        "VISB_CLICK_META_INFOS'shiftKey = FALSE"
+      ]
+    },
+    {
+      "for": {
+        "from": 1,
+        "to": 5
+      },
+      "id": "botaoInterno%0",
+      "event": "cancelarInterno",
+      "predicates": [
+        "destino = %0",
+        "VISB_CLICK_META_INFOS'shiftKey = TRUE"
       ]
     },
     {
@@ -146,7 +159,20 @@
       "id": "botaoSubida%0",
       "event": "solicitarSubida",
       "predicates": [
-        "pavimento = %0"
+        "pavimento = %0",
+        "VISB_CLICK_META_INFOS'shiftKey = FALSE"
+      ]
+    },
+    {
+      "for": {
+        "from": 1,
+        "to": 4
+      },
+      "id": "botaoSubida%0",
+      "event": "cancelarSubida",
+      "predicates": [
+        "pavimento = %0",
+        "VISB_CLICK_META_INFOS'shiftKey = TRUE"
       ]
     },
     {
@@ -157,7 +183,20 @@
       "id": "botaoDescida%0",
       "event": "solicitarDescida",
       "predicates": [
-        "pavimento = %0"
+        "pavimento = %0",
+        "VISB_CLICK_META_INFOS'shiftKey = FALSE"
+      ]
+    },
+    {
+      "for": {
+        "from": 2,
+        "to": 5
+      },
+      "id": "botaoDescida%0",
+      "event": "cancelarDescida",
+      "predicates": [
+        "pavimento = %0",
+        "VISB_CLICK_META_INFOS'shiftKey = TRUE"
       ]
     },
     {
