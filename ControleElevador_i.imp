@@ -1,0 +1,112 @@
+/* ControleElevador_i
+ * Author: anton
+ * Creation date: 04/12/2026
+ */
+
+IMPLEMENTATION ControleElevador_i
+REFINES ControleElevador
+
+CONCRETE_VARIABLES
+    andar, porta, direcao, ultimaDirecao,
+    excessoPeso, chaveInserida, emManutencao,
+    avisoPortaAberta, peso, tempoPortaAberta,
+    pedidosVetor, subidasVetor, descidasVetor
+
+INVARIANT
+    pedidosVetor : 1..5 --> BOOL &
+    ! ii .(
+        ii : 1..5 =>
+        ((pedidosVetor(ii) = TRUE) <=> (ii : pedidosInternos))
+    ) &
+    
+    subidasVetor : 1..4 --> BOOL &
+    ! ii .(
+        ii : 1..4 =>
+        ((subidasVetor(ii) = TRUE) <=>
+         (ii : chamadasSubida))
+    ) &
+    
+    descidasVetor : 2..5 --> BOOL &
+    ! ii .(
+        ii : 2..5 =>
+        ((descidasVetor(ii) = TRUE) <=>
+         (ii : chamadasDescida))
+    )
+
+INITIALISATION
+    andar := 1;
+    porta := fechada;
+    direcao := parado;
+    ultimaDirecao := parado;
+    excessoPeso := FALSE;
+    chaveInserida := FALSE;
+    emManutencao := FALSE;
+    avisoPortaAberta := FALSE;
+    peso := 0;
+    tempoPortaAberta := 0;
+    pedidosVetor := (1..5) * {FALSE};
+    subidasVetor := (1..4) * {FALSE};
+    descidasVetor := (2..5) * {FALSE}
+    
+OPERATIONS
+    sinal <-- solicitarInterno(destino) =
+    BEGIN
+        IF emManutencao = TRUE
+        THEN
+            sinal := piscarDuasVezes
+        ELSE
+            pedidosVetor(destino) := TRUE;
+            sinal := nenhum
+        END
+    END;
+
+    sinal <-- cancelarInterno(destino) =
+    BEGIN
+        IF (destino /= 1 & pedidosVetor(1) = TRUE) or
+           (destino /= 2 & pedidosVetor(2) = TRUE) or
+           (destino /= 3 & pedidosVetor(3) = TRUE) or
+           (destino /= 4 & pedidosVetor(4) = TRUE) or
+           (destino /= 5 & pedidosVetor(5) = TRUE)
+        THEN
+            pedidosVetor(destino) := FALSE;
+            sinal := nenhum
+        ELSE
+            sinal := piscarDuasVezes
+        END
+    END;
+
+    sinal <-- solicitarSubida(pavimento) =
+    BEGIN
+        IF emManutencao = TRUE
+        THEN
+            sinal := piscarDuasVezes
+        ELSE
+            subidasVetor(pavimento) := TRUE;
+            sinal := nenhum
+        END
+    END;
+
+    sinal <-- cancelarSubida(pavimento) =
+    BEGIN
+        subidasVetor(pavimento) := FALSE;
+        sinal := nenhum
+    END;
+
+    sinal <-- solicitarDescida(pavimento) =
+    BEGIN
+        IF emManutencao = TRUE
+        THEN
+            sinal := piscarDuasVezes
+        ELSE
+            descidasVetor(pavimento) := TRUE;
+            sinal := nenhum
+        END
+    END;
+
+    sinal <-- cancelarDescida(pavimento) =
+    BEGIN
+        descidasVetor(pavimento) := FALSE;
+        sinal := nenhum
+    END
+
+END
