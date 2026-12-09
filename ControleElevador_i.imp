@@ -107,6 +107,57 @@ OPERATIONS
     BEGIN
         descidasVetor(pavimento) := FALSE;
         sinal := nenhum
+    END;
+    
+    abrirPorta =
+    BEGIN
+        porta := aberta
+    END;
+
+    sinal <-- fecharPorta =
+    BEGIN
+        IF emManutencao = TRUE
+        THEN
+            sinal := piscarDuasVezes
+        ELSE
+            porta := fechada;
+            tempoPortaAberta := 0;
+            avisoPortaAberta := FALSE;
+            sinal := nenhum
+        END
+    END;
+
+    inserirChave =
+    BEGIN
+        chaveInserida := TRUE
+    END;
+
+    removerChave =
+    BEGIN
+        chaveInserida := FALSE;
+        emManutencao := FALSE
+    END;
+    
+    atualizarPeso(novoPeso) =
+    BEGIN
+        peso := novoPeso;
+        IF novoPeso > 450
+        THEN
+            excessoPeso := TRUE
+        ELSE
+            excessoPeso := FALSE
+        END
+    END;
+
+    passarTempo(segundos) =
+    BEGIN
+        tempoPortaAberta := tempoPortaAberta + segundos;
+        IF tempoPortaAberta > 120
+        THEN
+            avisoPortaAberta := TRUE
+        ELSE
+            avisoPortaAberta := FALSE
+        END
     END
 
 END
