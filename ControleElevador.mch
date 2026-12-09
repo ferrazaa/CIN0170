@@ -25,7 +25,7 @@ INVARIANT
     chamadasSubida <: 1..4 &
     chamadasDescida <: 2..5 &
     (porta = aberta => direcao = parado) &
-    peso : NATURAL &
+    peso : NAT &
     excessoPeso : BOOL &
     excessoPeso = bool(peso > 450) &
     chaveInserida : BOOL &
@@ -36,7 +36,7 @@ INVARIANT
         chamadasSubida \/ 
         chamadasDescida = {}) &
         porta = aberta) &
-    tempoPortaAberta : NATURAL &
+    tempoPortaAberta : NAT &
     avisoPortaAberta : BOOL &
     avisoPortaAberta = bool(
         porta = aberta & 
@@ -225,6 +225,7 @@ OPERATIONS
     
     sinal <-- cancelarInterno(destino) =
     PRE
+        destino : 1..5 &
         destino : pedidosInternos
     THEN
         IF card(pedidosInternos) > 1
@@ -278,6 +279,7 @@ OPERATIONS
     END;
     sinal <-- cancelarSubida(pavimento) =
     PRE
+        pavimento : 1..4 &
         pavimento : chamadasSubida
     THEN
             chamadasSubida := chamadasSubida - {pavimento} ||
@@ -301,6 +303,7 @@ OPERATIONS
     END;
     sinal <-- cancelarDescida(pavimento) =
     PRE
+        pavimento : 2..5 &
         pavimento : chamadasDescida
     THEN
             chamadasDescida := chamadasDescida - {pavimento} ||
@@ -311,7 +314,7 @@ OPERATIONS
     /* CONTROLE DE PESO */
     atualizarPeso(novoPeso) =
     PRE
-        novoPeso : NATURAL &
+        novoPeso : NAT &
         porta = aberta
     THEN
         peso := novoPeso ||
@@ -341,8 +344,9 @@ OPERATIONS
     /* VERIFICADOR DE PORTA ABERTA */
     passarTempo(segundos) =
     PRE
-        segundos : NATURAL &
-        porta = aberta
+        segundos : NAT &
+        porta = aberta &
+        segundos <= MAXINT - tempoPortaAberta
     THEN
         tempoPortaAberta := tempoPortaAberta + segundos ||
         avisoPortaAberta := bool(
@@ -350,9 +354,11 @@ OPERATIONS
     END;
     
     /* CONSULTAS */
-    chamadas <-- consultarChamadasExternas =
-    BEGIN
-        chamadas := (chamadasSubida * {subindo}) \/
-                    (chamadasDescida * {descendo})
+    subida, descida <-- consultarChamadasExternas(pavimento) =
+    PRE
+        pavimento : 1..5
+    THEN
+        subida := bool(pavimento : chamadasSubida) ||
+        descida := bool(pavimento : chamadasDescida)
     END
 END
