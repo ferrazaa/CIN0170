@@ -15,27 +15,17 @@ CONCRETE_VARIABLES
 INVARIANT
     pedidosVetor : 0..5 --> BOOL &
     pedidosVetor(0) = FALSE &
-    ! ii .(
-        ii : 1..5 =>
-        ((pedidosVetor(ii) = TRUE) <=> (ii : pedidosInternos))
-    ) &
-    
-    subidasVetor : 0..4 --> BOOL &
+    pedidosVetor~[{TRUE}] = pedidosInternos &
+
+    subidasVetor : 0..5 --> BOOL &
     subidasVetor(0) = FALSE &
-    ! ii .(
-        ii : 1..4 =>
-        ((subidasVetor(ii) = TRUE) <=>
-         (ii : chamadasSubida))
-    ) &
-    
+    subidasVetor(5) = FALSE &
+    subidasVetor~[{TRUE}] = chamadasSubida &
+
     descidasVetor : 0..5 --> BOOL &
     descidasVetor(0) = FALSE &
     descidasVetor(1) = FALSE &
-    ! ii .(
-        ii : 2..5 =>
-        ((descidasVetor(ii) = TRUE) <=>
-         (ii : chamadasDescida))
-    )
+    descidasVetor~[{TRUE}] = chamadasDescida
 
 INITIALISATION
     andar := 1;
@@ -49,55 +39,261 @@ INITIALISATION
     peso := 0;
     tempoPortaAberta := 0;
     pedidosVetor := (0..5) * {FALSE};
-    subidasVetor := (0..4) * {FALSE};
+    subidasVetor := (0..5) * {FALSE};
     descidasVetor := (0..5) * {FALSE}
-    
+
 LOCAL_OPERATIONS
+    novoVetor <-- retirarPedido(vetor, pavimento) =
+    PRE
+        vetor : 0..5 --> BOOL &
+        pavimento : 1..5
+    THEN
+        ANY resultado WHERE
+            resultado : 0..5 --> BOOL &
+            resultado = vetor <+ {pavimento |-> FALSE} &
+            resultado~[{TRUE}] = vetor~[{TRUE}] - {pavimento}
+        THEN
+            novoVetor := resultado
+        END
+    END;
+
     menorPedido, maiorPedido <-- calcularExtremos =
-    BEGIN
-        menorPedido := min({6} \/ pedidosVetor~[{TRUE}] \/
-                           subidasVetor~[{TRUE}] \/ descidasVetor~[{TRUE}]) ||
-        maiorPedido := max({0} \/ pedidosVetor~[{TRUE}] \/
-                           subidasVetor~[{TRUE}] \/ descidasVetor~[{TRUE}])
+    PRE
+        andar : 1..5 &
+        pedidosVetor : 0..5 --> BOOL &
+        pedidosVetor(0) = FALSE &
+        subidasVetor : 0..5 --> BOOL &
+        subidasVetor(0) = FALSE &
+        subidasVetor(5) = FALSE &
+        descidasVetor : 0..5 --> BOOL &
+        descidasVetor(0) = FALSE &
+        descidasVetor(1) = FALSE
+    THEN
+        ANY minimo, maximo WHERE
+            minimo : 1..6 &
+            maximo : 0..5 &
+            minimo = min(
+                {6} \/ ((pedidosVetor~[{TRUE}] \/ subidasVetor~[{TRUE}] \/
+                descidasVetor~[{TRUE}]) /\ (1..5))
+            ) &
+            maximo = max(
+                {0} \/ ((pedidosVetor~[{TRUE}] \/ subidasVetor~[{TRUE}] \/
+                descidasVetor~[{TRUE}]) /\ (1..5))
+            ) &
+            ((maximo = 0) <=>
+                (pedidosVetor~[{TRUE}] \/ subidasVetor~[{TRUE}] \/ descidasVetor~[{TRUE}] = {})) &
+            ((minimo = andar & maximo = andar) <=>
+                (pedidosVetor~[{TRUE}] \/ subidasVetor~[{TRUE}] \/ descidasVetor~[{TRUE}] = {andar})) &
+            /* LIMITES DOS PEDIDOS E SENTIDOS DE MOVIMENTO */
+            (pedidosVetor~[{TRUE}] \/
+                subidasVetor~[{TRUE}] \/ descidasVetor~[{TRUE}]) <: (minimo..maximo) &
+            (maximo > andar =>
+                (# pedido .(
+                    pedido : (pedidosVetor~[{TRUE}] \/
+                             subidasVetor~[{TRUE}] \/ descidasVetor~[{TRUE}]) &
+                    pedido > andar
+                ))
+            ) &
+            (minimo < andar =>
+                (# pedido .(
+                    pedido : (pedidosVetor~[{TRUE}] \/
+                             subidasVetor~[{TRUE}] \/ descidasVetor~[{TRUE}]) &
+                    pedido < andar
+                ))
+            )
+        THEN
+            menorPedido := minimo ||
+            maiorPedido := maximo
+        END
+    END;
+
+    atenderAndar <-- verificarAtendimento =
+    PRE
+        andar : 1..5 &
+        pedidosVetor : 0..5 --> BOOL &
+        pedidosVetor(0) = FALSE &
+        subidasVetor : 0..5 --> BOOL &
+        subidasVetor(0) = FALSE &
+        subidasVetor(5) = FALSE &
+        descidasVetor : 0..5 --> BOOL &
+        descidasVetor(0) = FALSE &
+        descidasVetor(1) = FALSE
+    THEN
+        BEGIN
+            atenderAndar := bool(
+                andar : pedidosVetor~[{TRUE}] or
+                (direcao /= descendo & andar : subidasVetor~[{TRUE}]) or
+                (direcao /= subindo & andar : descidasVetor~[{TRUE}])
+            )
+        END
+    END;
+
+    resultado <-- existePedidoNoAndar(pavimento) =
+    PRE
+        pavimento : 1..5 &
+        pedidosVetor : 0..5 --> BOOL &
+        subidasVetor : 0..5 --> BOOL &
+        descidasVetor : 0..5 --> BOOL &
+        descidasVetor(1) = FALSE
+    THEN
+        resultado := bool(
+            pedidosVetor(pavimento) = TRUE or
+            (pavimento < 5 & subidasVetor(pavimento) = TRUE) or
+            (pavimento > 1 & descidasVetor(pavimento) = TRUE)
+        )
+    END;
+
+    limparPedidosAndar =
+    PRE
+        andar : 1..5 &
+        pedidosVetor : 0..5 --> BOOL &
+        pedidosVetor(0) = FALSE &
+        subidasVetor : 0..5 --> BOOL &
+        subidasVetor(0) = FALSE &
+        subidasVetor(5) = FALSE &
+        descidasVetor : 0..5 --> BOOL &
+        descidasVetor(0) = FALSE &
+        descidasVetor(1) = FALSE
+    THEN
+        ANY novosInternos, novasSubidas, novasDescidas WHERE
+            novosInternos : 0..5 --> BOOL &
+            novasSubidas : 0..5 --> BOOL &
+            novasDescidas : 0..5 --> BOOL &
+            novosInternos(0) = FALSE &
+            novasSubidas(0) = FALSE &
+            novasSubidas(5) = FALSE &
+            novasDescidas(0) = FALSE &
+            novasDescidas(1) = FALSE &
+            novosInternos ~ [{TRUE}] = pedidosVetor~[{TRUE}] - {andar} &
+            novasSubidas ~ [{TRUE}] = subidasVetor~[{TRUE}] - {andar} &
+            novasDescidas ~ [{TRUE}] = descidasVetor~[{TRUE}] - {andar}
+        THEN
+            pedidosVetor := novosInternos ||
+            subidasVetor := novasSubidas ||
+            descidasVetor := novasDescidas
+        END
     END
 
 OPERATIONS
 
+    novoVetor <-- retirarPedido(vetor, pavimento) =
+    BEGIN
+        novoVetor := vetor;
+        novoVetor(pavimento) := FALSE
+    END;
+
+
     controlador =
     BEGIN
         VAR menorPedido, maiorPedido, atenderAndar,
-            pedidoAtual, distanciaDescida, distanciaSubida IN
+            distanciaDescida, distanciaSubida IN
 
             /* IDENTIFICA OS EXTREMOS DOS PEDIDOS */
             menorPedido, maiorPedido <-- calcularExtremos;
 
             /* VERIFICA SE DEVE ATENDER O ANDAR ATUAL */
-            atenderAndar := FALSE;
+            atenderAndar <-- verificarAtendimento;
 
-            pedidoAtual := pedidosVetor(andar);
-            IF pedidoAtual = TRUE
+            /* RELACIONA OS VETORES AOS CONJUNTOS DE PEDIDOS */
+            ASSERT
+                ((andar : pedidosInternos) <=> (andar : pedidosVetor~[{TRUE}])) &
+                ((andar : chamadasSubida) <=> (andar : subidasVetor~[{TRUE}])) &
+                ((andar : chamadasDescida) <=> (andar : descidasVetor~[{TRUE}]))
             THEN
-                atenderAndar := TRUE
+                skip
             END;
 
-            IF andar < 5
+            ASSERT
+                ((maiorPedido = 0) <=> ((pedidosInternos \/ chamadasSubida \/ chamadasDescida) = {})) &
+                (atenderAndar = TRUE => (
+                    andar : pedidosInternos or
+                    (direcao /= descendo & andar : chamadasSubida) or
+                    (direcao /= subindo & andar : chamadasDescida)
+                ))
             THEN
-                pedidoAtual := subidasVetor(andar);
-                IF direcao /= descendo &
-                   pedidoAtual = TRUE
-                THEN
-                    atenderAndar := TRUE
-                END
+                skip
             END;
 
-            IF andar > 1
+            ASSERT
+                (pedidosInternos \/ chamadasSubida \/ chamadasDescida) = (pedidosVetor~[{TRUE}] \/ subidasVetor~[{TRUE}] \/ descidasVetor~[{TRUE}])
             THEN
-                pedidoAtual := descidasVetor(andar);
-                IF direcao /= subindo &
-                   pedidoAtual = TRUE
-                THEN
-                    atenderAndar := TRUE
-                END
+                skip
+            END;
+
+            ASSERT
+                (pedidosInternos \/ chamadasSubida \/ chamadasDescida) <: (1..5) &
+                menorPedido = min({6} \/ ((pedidosInternos \/ chamadasSubida \/ chamadasDescida) /\ (1..5))) &
+                maiorPedido = max({0} \/ ((pedidosInternos \/ chamadasSubida \/ chamadasDescida) /\ (1..5)))
+            THEN
+                skip
+            END;
+
+            ASSERT
+                (atenderAndar = FALSE => not(andar : pedidosInternos)) &
+                (atenderAndar = FALSE => not(direcao /= descendo & andar : chamadasSubida)) &
+                (atenderAndar = FALSE => not(direcao /= subindo & andar : chamadasDescida))
+            THEN
+                skip
+            END;
+
+            /* RELACIONA OS EXTREMOS AOS PEDIDOS ACIMA E ABAIXO */
+            ASSERT
+                (pedidosInternos \/ chamadasSubida \/ chamadasDescida) <: (menorPedido..maiorPedido)
+            THEN
+                skip
+            END;
+
+            ASSERT
+                (maiorPedido > andar => (# pedido .(pedido : (pedidosInternos \/ chamadasSubida \/ chamadasDescida) & pedido > andar))) &
+                (menorPedido < andar => (# pedido .(pedido : (pedidosInternos \/ chamadasSubida \/ chamadasDescida) & pedido < andar)))
+            THEN
+                skip
+            END;
+
+            ASSERT
+                ((# pedido .(pedido : (pedidosInternos \/ chamadasSubida \/ chamadasDescida) & pedido > andar)) => maiorPedido > andar) &
+                ((# pedido .(pedido : (pedidosInternos \/ chamadasSubida \/ chamadasDescida) & pedido < andar)) => menorPedido < andar)
+            THEN
+                skip
+            END;
+
+            /* SEPARA OS PEDIDOS ACIMA E ABAIXO DO ANDAR */
+            ASSERT
+                ! pedido .(
+                    (pedido : (pedidosInternos \/ chamadasSubida \/ chamadasDescida) &
+                      pedido < andar) => pedido : (1..(andar - 1))
+                ) &
+                ! pedido .(
+                    (pedido : (pedidosInternos \/ chamadasSubida \/ chamadasDescida) &
+                      pedido > andar) => pedido : ((andar + 1)..5)
+                )
+            THEN
+                skip
+            END;
+
+            ASSERT
+                ((# pedido .(
+                        pedido : (pedidosInternos \/ chamadasSubida \/ chamadasDescida) &
+                        pedido < andar
+                    )) =>
+                  ((pedidosInternos \/ chamadasSubida \/ chamadasDescida) /\
+                    (1..(andar - 1)) /= {})) &
+                ((# pedido .(
+                        pedido : (pedidosInternos \/ chamadasSubida \/ chamadasDescida) &
+                        pedido > andar
+                    )) =>
+                  ((pedidosInternos \/ chamadasSubida \/ chamadasDescida) /\
+                    ((andar + 1)..5) /= {}))
+            THEN
+                skip
+            END;
+
+            ASSERT
+                ((pedidosInternos \/ chamadasSubida \/ chamadasDescida) /\ (1..(andar - 1)) /= {}) =>
+                #pedido.(pedido : (pedidosInternos \/ chamadasSubida \/ chamadasDescida) &
+                         pedido < andar)
+            THEN
+                skip
             END;
 
             /* GERENCIA ESTADO DE MANUTENCAO */
@@ -106,7 +302,7 @@ OPERATIONS
                emManutencao = FALSE
             THEN
                 pedidosVetor := (0..5) * {FALSE};
-                subidasVetor := (0..4) * {FALSE};
+                subidasVetor := (0..5) * {FALSE};
                 descidasVetor := (0..5) * {FALSE};
                 emManutencao := TRUE;
                 ultimaDirecao := parado;
@@ -137,16 +333,14 @@ OPERATIONS
                 tempoPortaAberta := 0;
                 avisoPortaAberta := FALSE;
 
-                pedidosVetor(andar) := FALSE;
+                limparPedidosAndar;
 
-                IF andar < 5
+                ASSERT
+                    pedidosVetor~[{TRUE}] = pedidosInternos - {andar} &
+                    subidasVetor~[{TRUE}] = chamadasSubida - {andar} &
+                    descidasVetor~[{TRUE}] = chamadasDescida - {andar}
                 THEN
-                    subidasVetor(andar) := FALSE
-                END;
-
-                IF andar > 1
-                THEN
-                    descidasVetor(andar) := FALSE
+                    skip
                 END;
 
                 IF menorPedido = andar &
@@ -158,48 +352,20 @@ OPERATIONS
             /* CHEGA NOVA SOLICITACAO ENQUANTO PARADO */
             ELSIF direcao = parado & porta = fechada
             THEN
-                IF ultimaDirecao = subindo &
-                   maiorPedido > andar
+                /* ESCOLHE O EXTREMO MAIS PROXIMO QUANDO PRECISA DEFINIR DIRECAO */
+                distanciaDescida := andar - menorPedido;
+                distanciaSubida := maiorPedido - andar;
+                IF maiorPedido > andar &
+                   (menorPedido >= andar or
+                     ultimaDirecao = subindo or
+                     (ultimaDirecao /= descendo & not(distanciaDescida <= distanciaSubida)))
                 THEN
-                    direcao := subindo;
-                    ultimaDirecao := subindo
-
-                ELSIF ultimaDirecao = descendo &
-                      menorPedido < andar
+                    direcao := subindo
+                ELSIF menorPedido < andar
                 THEN
-                    direcao := descendo;
-                    ultimaDirecao := descendo
-
-                ELSE
-                    /* ESCOLHE O EXTREMO MAIS PROXIMO */
-                    IF maiorPedido > andar &
-                       menorPedido < andar
-                    THEN
-                        distanciaDescida := andar - menorPedido;
-                        distanciaSubida := maiorPedido - andar;
-                        IF distanciaDescida <= distanciaSubida
-                        THEN
-                            direcao := descendo;
-                            ultimaDirecao := descendo
-                        ELSE
-                            direcao := subindo;
-                            ultimaDirecao := subindo
-                        END
-
-                    ELSIF maiorPedido > andar
-                    THEN
-                        direcao := subindo;
-                        ultimaDirecao := subindo
-
-                    ELSIF menorPedido < andar
-                    THEN
-                        direcao := descendo;
-                        ultimaDirecao := descendo
-
-                    ELSE
-                        ultimaDirecao := parado
-                    END
-                END
+                    direcao := descendo
+                END;
+                ultimaDirecao := direcao
 
             /* CONTINUA SUBINDO */
             ELSIF direcao = subindo &
@@ -240,6 +406,8 @@ OPERATIONS
         END
     END;
 
+    /* SOLICITACOES NO PAINEL INTERNO */
+    /* ANDARES */
     sinal <-- solicitarInterno(destino) =
     BEGIN
         IF emManutencao = TRUE
@@ -260,13 +428,24 @@ OPERATIONS
             pedido4 := pedidosVetor(4);
             pedido5 := pedidosVetor(5);
 
+            ASSERT
+                (card(pedidosInternos) > 1) <=>
+                ((destino /= 1 & pedido1 = TRUE) or
+                 (destino /= 2 & pedido2 = TRUE) or
+                 (destino /= 3 & pedido3 = TRUE) or
+                 (destino /= 4 & pedido4 = TRUE) or
+                 (destino /= 5 & pedido5 = TRUE))
+            THEN
+                skip
+            END;
+
             IF (destino /= 1 & pedido1 = TRUE) or
                (destino /= 2 & pedido2 = TRUE) or
                (destino /= 3 & pedido3 = TRUE) or
                (destino /= 4 & pedido4 = TRUE) or
                (destino /= 5 & pedido5 = TRUE)
             THEN
-                pedidosVetor(destino) := FALSE;
+                pedidosVetor <-- retirarPedido(pedidosVetor, destino);
                 sinal := nenhum
             ELSE
                 sinal := piscarDuasVezes
@@ -274,6 +453,7 @@ OPERATIONS
         END
     END;
 
+    /* PORTA */
     abrirPorta =
     BEGIN
         porta := aberta
@@ -292,6 +472,8 @@ OPERATIONS
         END
     END;
 
+    /* SOLICITACOES EM ALGUM PAINEL EXTERNO */
+    /* SUBIR */
     sinal <-- solicitarSubida(pavimento) =
     BEGIN
         IF emManutencao = TRUE
@@ -305,10 +487,11 @@ OPERATIONS
 
     sinal <-- cancelarSubida(pavimento) =
     BEGIN
-        subidasVetor(pavimento) := FALSE;
+        subidasVetor <-- retirarPedido(subidasVetor, pavimento);
         sinal := nenhum
     END;
 
+    /* DESCER */
     sinal <-- solicitarDescida(pavimento) =
     BEGIN
         IF emManutencao = TRUE
@@ -322,10 +505,11 @@ OPERATIONS
 
     sinal <-- cancelarDescida(pavimento) =
     BEGIN
-        descidasVetor(pavimento) := FALSE;
+        descidasVetor <-- retirarPedido(descidasVetor, pavimento);
         sinal := nenhum
     END;
 
+    /* CONTROLE DE PESO */
     atualizarPeso(novoPeso) =
     BEGIN
         peso := novoPeso;
@@ -337,6 +521,7 @@ OPERATIONS
         END
     END;
 
+    /* CHAVE DE MANUTENCAO */
     inserirChave =
     BEGIN
         chaveInserida := TRUE
@@ -348,6 +533,7 @@ OPERATIONS
         emManutencao := FALSE
     END;
 
+    /* VERIFICADOR DE PORTA ABERTA */
     passarTempo(segundos) =
     BEGIN
         tempoPortaAberta := tempoPortaAberta + segundos;
@@ -359,52 +545,92 @@ OPERATIONS
         END
     END;
 
+    /* CONSULTAS */
     subida, descida <-- consultarChamadasExternas(pavimento) =
     BEGIN
-        subida := FALSE;
-        descida := FALSE;
+        VAR chamadaSubida, chamadaDescida IN
+            chamadaSubida := subidasVetor(pavimento);
+            chamadaDescida := descidasVetor(pavimento);
+            IF chamadaSubida = TRUE
+            THEN
+                subida := TRUE
+            ELSE
+                subida := FALSE
+            END;
+            IF chamadaDescida = TRUE
+            THEN
+                descida := TRUE
+            ELSE
+                descida := FALSE
+            END
+        END
+    END;
 
-        IF pavimento < 5
-        THEN
-            subida := subidasVetor(pavimento)
-        END;
+    atenderAndar <-- verificarAtendimento =
+    BEGIN
+        VAR interno, subida, descida IN
+            interno := pedidosVetor(andar);
+            subida := subidasVetor(andar);
+            descida := descidasVetor(andar);
+            atenderAndar := bool(
+                interno = TRUE or
+                (direcao /= descendo & subida = TRUE) or
+                (direcao /= subindo & descida = TRUE)
+            )
+        END
+    END;
 
-        IF pavimento > 1
-        THEN
-            descida := descidasVetor(pavimento)
+    limparPedidosAndar =
+    BEGIN
+        pedidosVetor <-- retirarPedido(pedidosVetor, andar);
+
+        /* O QUINTO ANDAR NAO TEM CHAMADA DE SUBIDA */
+        subidasVetor <-- retirarPedido(subidasVetor, andar);
+
+        /* O PRIMEIRO ANDAR NAO TEM CHAMADA DE DESCIDA */
+        descidasVetor <-- retirarPedido(descidasVetor, andar)
+    END;
+
+    resultado <-- existePedidoNoAndar(pavimento) =
+    BEGIN
+        VAR pedidoExterno IN
+            resultado := FALSE;
+            IF pavimento >= 1 & pavimento <= 5
+            THEN
+                resultado := pedidosVetor(pavimento);
+
+                IF pavimento < 5
+                THEN
+                    pedidoExterno := subidasVetor(pavimento);
+                    IF pedidoExterno = TRUE
+                    THEN
+                        resultado := TRUE
+                    END
+                END;
+
+                IF pavimento > 1
+                THEN
+                    pedidoExterno := descidasVetor(pavimento);
+                    IF pedidoExterno = TRUE
+                    THEN
+                        resultado := TRUE
+                    END
+                END
+            END
         END
     END;
 
     menorPedido, maiorPedido <-- calcularExtremos =
     BEGIN
-        VAR indice, temPedido, menorLocal, maiorLocal, pedidoExterno IN
+        VAR indice, temPedido, menorLocal, maiorLocal IN
             menorLocal := 6;
             maiorLocal := 0;
             indice := 1;
             temPedido := FALSE;
-            pedidoExterno := FALSE;
 
             WHILE indice <= 5
             DO
-                temPedido := pedidosVetor(indice);
-
-                IF indice < 5
-                THEN
-                    pedidoExterno := subidasVetor(indice);
-                    IF pedidoExterno = TRUE
-                    THEN
-                        temPedido := TRUE
-                    END
-                END;
-
-                IF indice > 1
-                THEN
-                    pedidoExterno := descidasVetor(indice);
-                    IF pedidoExterno = TRUE
-                    THEN
-                        temPedido := TRUE
-                    END
-                END;
+                temPedido <-- existePedidoNoAndar(indice);
 
                 IF temPedido = TRUE
                 THEN
@@ -419,16 +645,15 @@ OPERATIONS
             INVARIANT
                 indice : 1..6 &
                 temPedido : BOOL &
-                pedidoExterno : BOOL &
                 menorLocal = min(
                     {6} \/ ((pedidosVetor~[{TRUE}] \/
                     subidasVetor~[{TRUE}] \/ descidasVetor~[{TRUE}]) /\
-                    (1..(indice-1)))
+                    (1..(indice - 1)))
                 ) &
                 maiorLocal = max(
                     {0} \/ ((pedidosVetor~[{TRUE}] \/
                     subidasVetor~[{TRUE}] \/ descidasVetor~[{TRUE}]) /\
-                    (1..(indice-1)))
+                    (1..(indice - 1)))
                 )
             VARIANT
                 6 - indice
